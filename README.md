@@ -51,7 +51,7 @@ ShortStory-Distilled-Skill/
 ├── README.md                   # 本文件
 ├── LICENSE
 ├── data/                       # 结构化数据
-│   ├── cards.jsonl             # 557 篇蒸馏卡（27 字段，结构与参数层）
+│   ├── cards.part01~08.jsonl   # 557 篇蒸馏卡（27 字段，结构与参数层）
 │   ├── ai_tells_rules.json     # AI 味规则表 85 项（A/E/B 三档）
 │   ├── ai_tells_baseline.json  # AI 味基线（557 篇实测分位数）
 │   ├── genre_playbooks.json    # 14 流派打法卡
@@ -88,7 +88,7 @@ ShortStory-Distilled-Skill/
 本仓库公开的是**结构与参数层**：
 
 - 557 篇语料是**已发表的商业稿**（含盗版采集站来源），其**正文原句受版权保护**。
-- 因此本仓库**不含**语料原句：`cards.jsonl` 保留 27 个结构字段（字数、章数、钩子形态、度量衡、物件链、
+- 因此本仓库**不含**语料原句：`data/cards.part01~08.jsonl` 保留 27 个结构字段（字数、章数、钩子形态、度量衡、物件链、
   爽点位置、节拍比例…），剥离了 `hook_sents` / `ending` / `chapters.first` / `chapters.last`；
   深读报告中的 812 条原句引用已替换为占位符。
 - 原句层作为**补丁包**单独提供（不随本仓库分发）。
@@ -105,7 +105,7 @@ python3 scripts/check_similarity.py draft.txt --cards /path/to/patch/data/cards.
 
 不给 `--patch` 时脚本不会崩：`--kw` 只在篇名里搜，`--show` 只打印结构并标注「原句见补丁包」。
 
-**另需注意**：仓库中保留了 557 篇**作品标题**（`cards.jsonl` 的 `name` 字段、`references/语料索引.md` 的篇名列）。
+**另需注意**：仓库中保留了 557 篇**作品标题**（`cards.part01~08.jsonl` 的 `name` 字段、`references/语料索引.md` 的篇名列）。
 标题是作品的识别标识，用于检索与去重，不是正文内容。
 
 ## 这套方法最有价值的三个结论
