@@ -100,7 +100,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('draft')
     ap.add_argument('--corpus', help='语料目录（.txt）')
-    ap.add_argument('--cards', default=os.path.join(HERE, '..', 'data', 'cards.jsonl'))
+    ap.add_argument('--cards', default=None,
+                    help='蒸馏卡路径；不给则自动读 ../data/cards.part*.jsonl（分片）或 cards.jsonl')
     ap.add_argument('--minlen', type=int, default=12)
     ap.add_argument('--thresh', type=float, default=0.55)
     ap.add_argument('--top', type=int, default=10)
@@ -172,8 +173,20 @@ def main():
                                             'draft_seg': ds[:60], 'corpus_seg': cs[:60]})
         report['stats']['corpus_files'] = len(corpus)
 
-    if a.cards and os.path.exists(a.cards):
-        cards = [json.loads(l) for l in open(a.cards, encoding='utf-8') if l.strip()]
+    card_files = []
+    if a.cards:
+        card_files = [a.cards]
+    else:
+        import glob as _glob
+        card_files = sorted(_glob.glob(os.path.join(HERE, '..', 'data', 'cards.part*.jsonl')))
+        if not card_files:
+            _single = os.path.join(HERE, '..', 'data', 'cards.jsonl')
+            if os.path.exists(_single):
+                card_files = [_single]
+    if card_files:
+        cards = []
+        for cf in card_files:
+            cards += [json.loads(l) for l in open(cf, encoding='utf-8') if l.strip()]
         dhook = dsegs[:5]
         for c in cards:
             ct = norm(c.get('name', ''))

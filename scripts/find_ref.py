@@ -7,7 +7,7 @@
   python3 find_ref.py --kw 校霸 --limit 10
   python3 find_ref.py --genre 职场 --show 《某篇》     # 打印该篇完整卡
 
-数据: ../data/cards.jsonl（每行一篇）
+数据: ../data/cards.part*.jsonl（分片存放，每行一篇；单文件超 500KB 时按行序切片）
 
 **版权说明**：公开版 cards.jsonl 只保留结构与参数（字数/章数/钩子形态/度量衡/物件链/爽点位置等），
 不含语料原文句（hook_sents / ending / chapters.first / chapters.last）。
@@ -24,13 +24,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CARDS = os.path.join(HERE, '..', 'data', 'cards.jsonl')
 
 
+def _card_files():
+    """优先读分片 cards.part*.jsonl（行序拼回），否则读单文件 cards.jsonl。"""
+    import glob
+    parts = sorted(glob.glob(os.path.join(HERE, '..', 'data', 'cards.part*.jsonl')))
+    if parts:
+        return parts
+    single = os.path.join(HERE, '..', 'data', 'cards.jsonl')
+    return [single] if os.path.exists(single) else []
+
+
 def load(patch=None):
     out = []
-    with open(CARDS, encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                out.append(json.loads(line))
+    for cf in _card_files():
+        with open(cf, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    out.append(json.loads(line))
     if patch and os.path.exists(patch):
         full = {}
         with open(patch, encoding='utf-8') as f:
