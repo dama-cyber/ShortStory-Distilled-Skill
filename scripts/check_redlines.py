@@ -83,6 +83,22 @@ def main():
     for i, l in enumerate(lines, 1):
         if '"' in l or "'" in l:
             add('必须改', '半角引号', l.strip()[:40], '第%d行' % i)
+    # markdown 排版残留（F 阶段新增）：正文稿里出现 **强调**、# 标题、> 引用、- 列表、表格线，
+    # 是从 markdown 稿直接复制过来没清干净，读者端会原样显示符号。
+    for i, l in enumerate(lines, 1):
+        s = l.strip()
+        if not s:
+            continue
+        if re.search(r'\*\*[^*]+\*\*|__[^_]+__', s):
+            add('必须改', 'markdown 强调残留', '正文里出现 **加粗** 标记：%s' % s[:36], '第%d行' % i)
+        elif re.match(r'^#{1,6}\s+\S', s) and not CHAPMARK.match(s):
+            add('必须改', 'markdown 标题残留', '正文里出现 # 标题行：%s' % s[:36], '第%d行' % i)
+        elif re.match(r'^>\s+\S', s):
+            add('必须改', 'markdown 引用残留', '正文里出现 > 引用行：%s' % s[:36], '第%d行' % i)
+        elif re.match(r'^[-*+]\s+\S', s):
+            add('必须改', 'markdown 列表残留', '正文里出现 - 列表行：%s' % s[:36], '第%d行' % i)
+        elif s.count('|') >= 2 and re.match(r'^\|?[^|]*\|', s):
+            add('必须改', 'markdown 表格残留', '正文里出现表格行：%s' % s[:36], '第%d行' % i)
     if END_SOUL.search(tail):
         add('必须改', '升华式收尾', '结尾是总结/鸡汤腔，语料里只有 0.4% 的真实短篇这么收',
             '结尾段')
