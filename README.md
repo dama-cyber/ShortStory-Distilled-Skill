@@ -125,6 +125,12 @@ python3 scripts/check_similarity.py draft.txt --cards /path/to/patch/data/cards.
 - `Distilled-Novel-Toolbox` —— 网文写作工具箱
 - `magic-distillation` —— 从说部文字中提取格调印记的蒸馏器
 
+## 致谢
+
+感谢真诚、友善、团结、专业的 [LinuxDo 社区](https://linux.do/latest)，让我学到很多 AI 相关的知识和玩法。
+
+> LinuxDo — 学 AI，上 L 站
+
 ## License
 
 MIT（见 `LICENSE`）。**但请注意**：本仓库的**参数与结构数据**来自已发表商业稿的实测统计，
