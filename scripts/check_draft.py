@@ -113,7 +113,17 @@ def analyze(path):
     _dl = [s.strip().strip('“”「」『』').strip() for s in dlg_sents]
     _dl = [s for s in _dl if s]
     _dlen = [len(s) for s in _dl]
+    # 重复段落检测（F 阶段新增）：整段照抄最常见于「分章时把上一章结尾又贴一次」，
+    # 任何闸门都不报错，但读者一眼就能看出来。语料里重复段落极少。
+    _seen = {}
+    for _ci, _c in enumerate(chs):
+        for _p in _c:
+            _k = _p.strip()
+            if len(_k) >= 15:
+                _seen.setdefault(_k, []).append(_ci)
+    dup_paras = [(k, v) for k, v in _seen.items() if len(v) > 1]
     return dict(
+        dup_paras=dup_paras, n_dup_paras=len(dup_paras),
         total_chars=sum(chlens), n_ch=len(chs),
         avg_ch=round(sum(chlens) / max(len(chs), 1)),
         avg_para=round(sum(chlens) / max(len(prose), 1), 1),
@@ -213,6 +223,13 @@ def check(d, genre='通用'):
             warns.append('钩子偏长：前三段 %d 字（语料中位 63、P75 79 字）' % d['hook_chars'])
         if d['hook_chars'] < 30:
             warns.append('钩子偏短：前三段仅 %d 字，可能不足以立住冲突' % d['hook_chars'])
+
+    # 重复段落（必须修）：整段照抄 = 分章时把上一章结尾又贴了一次
+    if d.get('n_dup_paras'):
+        _ex = d['dup_paras'][0][0][:26]
+        issues.append('重复段落 %d 处（如「%s……」在第 %s 章各出现一次）—— 读者一眼看出，分章时把上一章结尾贴了两遍'
+                      % (d['n_dup_paras'], _ex,
+                         '、'.join(str(i + 1) for i in d['dup_paras'][0][1])))
 
     if d['nar_sent_median'] > 34:
         warns.append('叙述句偏长：中位 %d 字（语料 19 字）—— 叙述应短于对白以外的长段' % d['nar_sent_median'])
